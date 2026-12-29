@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pantau Harga Cabai Indonesia — Live Candlestick</title>
+  <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; padding: 20px; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; border-bottom: 1px solid #334155; padding-bottom: 14px; }
+    header h1 { font-size: 1.5rem; color: #38bdf8; }
+    header p { font-size: 0.85rem; color: #94a3b8; margin-top: 4px; }
+    .status-badge { background: #1e293b; border: 1px solid #334155; padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; color: #4ade80; }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+    select { background: #1e293b; color: #f8fafc; border: 1px solid #475569; padding: 10px 14px; border-radius: 8px; font-size: 0.9rem; cursor: pointer; min-width: 220px; }
+
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 14px; }
+    .card .label { font-size: 0.78rem; color: #94a3b8; margin-bottom: 6px; }
+    .card .value { font-size: 1.25rem; font-weight: 700; }
+    .up { color: #22c55e; }
+    .down { color: #ef4444; }
+
+    .chart-box { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; margin-bottom: 20px; }
+    .chart-title { font-size: 1rem; font-weight: 600; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    #chart { width: 100%; height: 380px; }
+
+    .table-box { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #334155; }
+    th { color: #94a3b8; font-weight: 600; }
+    .source-tag { background: #0f172a; padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; color: #cbd5e1; border: 1px solid #475569; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>🌶️ Pantau Harga Cabai Indonesia</h1>
+        <p>Dashboard Candlestick Harian (Open Pagi / High / Low / Close Sore) — Data Transparan & Sumber Jelas</p>
+      </div>
+      <div class="status-badge" id="statusBadge">Memuat data...</div>
+    </header>
+
+    <div class="controls">
+      <select id="filterKabupaten" onchange="renderDashboard()">
+        <option value="ALL">Semua Kabupaten / Kota</option>
+      </select>
+      <select id="filterCabai" onchange="renderDashboard()">
+        <option value="Cabai Rawit Merah">Cabai Rawit Merah (Setan / Ori)</option>
+        <option value="Cabai Rawit Hijau Tua">Cabai Rawit Hijau Tua (Jemprit / Cengek)</option>
+        <option value="Cabai Rawit Hijau Muda / Putih">Cabai Rawit Hijau Muda / Putih (Lalapan)</option>
+        <option value="Cabai Merah Keriting">Cabai Merah Keriting</option>
+        <option value="Cabai Merah Besar">Cabai Merah Besar (Teropong)</option>
+        <option value="Cabai Hijau Besar & Keriting">Cabai Hijau Besar & Keriting</option>
+      </select>
+    </div>
+
+    <div class="cards">
+      <div class="card"><div class="label">Open (Pagi)</div><div class="value" id="valOpen">-</div></div>
+      <div class="card"><div class="label">Tertinggi (High)</div><div class="value up" id="valHigh">-</div></div>
+      <div class="card"><div class="label">Terendah (Low)</div><div class="value down" id="valLow">-</div></div>
+      <div class="card"><div class="label">Close (Sore)</div><div class="value" id="valClose">-</div></div>
+    </div>
+
+    <div class="chart-box">
+      <div class="chart-title">
+        <span id="chartTitleText">Grafik Candlestick Harga Cabai</span>
+        <span style="font-size:0.78rem;color:#94a3b8;" id="chartSource">Sumber: -</span>
+      </div>
+      <div id="chart"></div>
+    </div>
+
+    <div class="table-box">
+      <h3 style="margin-bottom:12px;font-size:0.95rem;">Riwayat Harga & Jejak Sumber Data</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Tanggal</th>
+            <th>Provinsi</th>
+            <th>Kabupaten</th>
+            <th>Jenis Cabai</th>
+            <th>Open</th>
+            <th>High</th>
+            <th>Low</th>
+            <th>Close</th>
+            <th>Sumber</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzS-RjVS14cFuQva_kD2ARxU7zNe4riCuzY7firF7UCcTtgSG9ezjqrFkldmysR7_RFyg/exec';
+
+    let allData = [];
+    let chart, candleSeries;
+
+    const rupiah = (n) => n ? 'Rp ' + Number(n).toLocaleString('id-ID') : '-';
+
+    function initChart() {
+      const container = document.getElementById('chart');
+      chart = LightweightCharts.createChart(container, {
+        layout: { background: { color: '#1e293b' }, textColor: '#cbd5e1' },
+        grid: { vertLines: { color: '#334155' }, horzLines: { color: '#334155' } },
+        timeScale: { borderColor: '#475569' },
+        rightPriceScale: { borderColor: '#475569' }
+      });
+      candleSeries = chart.addCandlestickSeries({
+        upColor: '#22c55e',
+        downColor: '#ef4444',
+        borderVisible: false,
+        wickUpColor: '#22c55e',
+        wickDownColor: '#ef4444'
+      });
+      window.addEventListener('resize', () => {
+        chart.applyOptions({ width: container.clientWidth });
+      });
+    }
+
+    async function loadData() {
+      const badge = document.getElementById('statusBadge');
+      try {
+        const res = await fetch(API_URL);
+        const json = await res.json();
+        allData = Array.isArray(json) ? json : [];
+        badge.textContent = `● Live dari Google Sheets (${allData.length} baris)`;
+        badge.style.color = '#4ade80';
+      } catch (err) {
+        allData = [];
+        badge.textContent = 'Gagal konek API — cek izin "Siapa saja"';
+        badge.style.color = '#f87171';
+      }
+
+      const kabSelect = document.getElementById('filterKabupaten');
+      const kabs = [...new Set(allData.map(d => d.Kabupaten).filter(Boolean))];
+      kabSelect.innerHTML = '<option value="ALL">Semua Kabupaten / Kota</option>' +
+        kabs.map(k => `<option value="${k}">${k}</option>`).join('');
+
+      renderDashboard();
+    }
+
+    function renderDashboard() {
+      const kab = document.getElementById('filterKabupaten').value;
+      const cabai = document.getElementById('filterCabai').value;
+
+      const filtered = allData
+        .filter(d => d.Jenis_Cabai === cabai && (kab === 'ALL' || d.Kabupaten === kab))
+        .sort((a, b) => String(a.Tanggal).localeCompare(String(b.Tanggal)));
+
+      document.getElementById('chartTitleText').textContent = `Candlestick: ${cabai}` + (kab !== 'ALL' ? ` — ${kab}` : '');
+
+      const candles = filtered.map(d => ({
+        time: d.Tanggal,
+        open: Number(d.Open_Pagi),
+        high: Number(d.High),
+        low: Number(d.Low),
+        close: Number(d.Close_Sore)
+      }));
+      candleSeries.setData(candles);
+      chart.timeScale().fitContent();
+
+      const last = filtered[filtered.length - 1];
+      document.getElementById('valOpen').textContent = last ? rupiah(last.Open_Pagi) : '-';
+      document.getElementById('valHigh').textContent = last ? rupiah(last.High) : '-';
+      document.getElementById('valLow').textContent = last ? rupiah(last.Low) : '-';
+      document.getElementById('valClose').textContent = last ? rupiah(last.Close_Sore) : '-';
+      document.getElementById('chartSource').textContent = last ? `Sumber: ${last.Sumber}` : 'Sumber: -';
+
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = filtered.slice().reverse().map(d => `
+        <tr>
+          <td>${d.Tanggal}</td>
+          <td>${d.Provinsi || '-'}</td>
+          <td>${d.Kabupaten}</td>
+          <td>${d.Jenis_Cabai}</td>
+          <td>${rupiah(d.Open_Pagi)}</td>
+          <td class="up">${rupiah(d.High)}</td>
+          <td class="down">${rupiah(d.Low)}</td>
+          <td><b>${rupiah(d.Close_Sore)}</b></td>
+          <td><span class="source-tag">${d.Sumber}</span></td>
+        </tr>
+      `).join('') || '<tr><td colspan="9" style="text-align:center;color:#94a3b8;">Belum ada data untuk filter ini.</td></tr>';
+    }
+
+    initChart();
+    loadData();
+  </script>
+</body>
+</html>
