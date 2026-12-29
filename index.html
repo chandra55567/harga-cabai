@@ -3,36 +3,45 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pantau Harga Cabai Indonesia — Live Candlestick</title>
+  <title>Pantau Harga Cabai Indonesia — Pro Chartbit</title>
   <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { background: #0f172a; color: #f8fafc; padding: 20px; }
-    .container { max-width: 1100px; margin: 0 auto; }
-    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; border-bottom: 1px solid #334155; padding-bottom: 14px; }
-    header h1 { font-size: 1.5rem; color: #38bdf8; }
-    header p { font-size: 0.85rem; color: #94a3b8; margin-top: 4px; }
-    .status-badge { background: #1e293b; border: 1px solid #334155; padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; color: #4ade80; }
+    body { background: #0b1120; color: #f8fafc; padding: 16px; }
+    .container { max-width: 1180px; margin: 0 auto; }
 
-    .controls { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
-    select { background: #1e293b; color: #f8fafc; border: 1px solid #475569; padding: 10px 14px; border-radius: 8px; font-size: 0.9rem; cursor: pointer; min-width: 220px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #1e293b; }
+    header h1 { font-size: 1.35rem; color: #38bdf8; }
+    header p { font-size: 0.8rem; color: #94a3b8; margin-top: 2px; }
+    .status-badge { background: #1e293b; border: 1px solid #334155; padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; color: #4ade80; }
 
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 14px; }
-    .card .label { font-size: 0.78rem; color: #94a3b8; margin-bottom: 6px; }
-    .card .value { font-size: 1.25rem; font-weight: 700; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    select { background: #131c31; color: #f8fafc; border: 1px solid #334155; padding: 9px 12px; border-radius: 8px; font-size: 0.88rem; cursor: pointer; min-width: 190px; }
+
+    .price-banner { display: flex; flex-wrap: wrap; align-items: baseline; gap: 14px; margin-bottom: 12px; background: #131c31; border: 1px solid #1e293b; padding: 14px 18px; border-radius: 10px; }
+    .price-main { font-size: 1.75rem; font-weight: 700; }
+    .price-change { font-size: 0.95rem; font-weight: 600; padding: 3px 8px; border-radius: 6px; }
     .up { color: #22c55e; }
+    .bg-up { background: rgba(34, 197, 94, 0.15); color: #22c55e; }
     .down { color: #ef4444; }
+    .bg-down { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
 
-    .chart-box { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; margin-bottom: 20px; }
-    .chart-title { font-size: 1rem; font-weight: 600; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
-    #chart { width: 100%; height: 380px; }
+    .chart-box { background: #131c31; border: 1px solid #1e293b; border-radius: 12px; padding: 14px; margin-bottom: 18px; position: relative; }
+    .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid #1e293b; }
+    .btn-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn { background: #0f172a; color: #cbd5e1; border: 1px solid #334155; padding: 5px 11px; border-radius: 6px; font-size: 0.78rem; cursor: pointer; transition: 0.15s; }
+    .btn:hover { border-color: #38bdf8; color: #f8fafc; }
+    .btn.active { background: #0284c7; border-color: #0284c7; color: #ffffff; font-weight: 600; }
 
-    .table-box { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #334155; }
+    .ohlc-legend { font-size: 0.8rem; color: #94a3b8; margin-bottom: 8px; display: flex; flex-wrap: wrap; gap: 12px; }
+    .ohlc-legend b { color: #f8fafc; }
+    #chart { width: 100%; height: 410px; }
+
+    .table-box { background: #131c31; border: 1px solid #1e293b; border-radius: 12px; padding: 16px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid #1e293b; }
     th { color: #94a3b8; font-weight: 600; }
-    .source-tag { background: #0f172a; padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; color: #cbd5e1; border: 1px solid #475569; }
+    .source-tag { background: #0b1120; padding: 2px 7px; border-radius: 5px; font-size: 0.74rem; color: #cbd5e1; border: 1px solid #334155; }
   </style>
 </head>
 <body>
@@ -40,12 +49,15 @@
     <header>
       <div>
         <h1>🌶️ Pantau Harga Cabai Indonesia</h1>
-        <p>Dashboard Candlestick Harian (Open Pagi / High / Low / Close Sore) — Data Transparan & Sumber Jelas</p>
+        <p>Grafik Interaktif Ala Stockbit (Candlestick, Line, MA Trend & OHLC Harian)</p>
       </div>
       <div class="status-badge" id="statusBadge">Memuat data...</div>
     </header>
 
     <div class="controls">
+      <select id="filterProvinsi" onchange="updateKabupatenDropdown(); renderDashboard();">
+        <option value="ALL">Semua Provinsi</option>
+      </select>
       <select id="filterKabupaten" onchange="renderDashboard()">
         <option value="ALL">Semua Kabupaten / Kota</option>
       </select>
@@ -59,23 +71,44 @@
       </select>
     </div>
 
-    <div class="cards">
-      <div class="card"><div class="label">Open (Pagi)</div><div class="value" id="valOpen">-</div></div>
-      <div class="card"><div class="label">Tertinggi (High)</div><div class="value up" id="valHigh">-</div></div>
-      <div class="card"><div class="label">Terendah (Low)</div><div class="value down" id="valLow">-</div></div>
-      <div class="card"><div class="label">Close (Sore)</div><div class="value" id="valClose">-</div></div>
+    <div class="price-banner">
+      <div>
+        <div style="font-size:0.78rem;color:#94a3b8;" id="bannerTitle">Cabai Rawit Merah — Semua Wilayah</div>
+        <div class="price-main" id="bannerPrice">-</div>
+      </div>
+      <div class="price-change" id="bannerChange">-</div>
+      <div style="font-size:0.78rem;color:#94a3b8;margin-left:auto;" id="bannerSource">Sumber: -</div>
     </div>
 
     <div class="chart-box">
-      <div class="chart-title">
-        <span id="chartTitleText">Grafik Candlestick Harga Cabai</span>
-        <span style="font-size:0.78rem;color:#94a3b8;" id="chartSource">Sumber: -</span>
+      <div class="toolbar">
+        <div class="btn-group">
+          <button class="btn active" id="btnCandle" onclick="setChartType('candle')">Candlestick</button>
+          <button class="btn" id="btnLine" onclick="setChartType('line')">Garis (Line)</button>
+          <button class="btn" id="btnMA" onclick="toggleMA()">MA 5 (Tren)</button>
+        </div>
+        <div class="btn-group">
+          <button class="btn" id="tf7" onclick="setTimeframe(7)">7H</button>
+          <button class="btn" id="tf30" onclick="setTimeframe(30)">1B</button>
+          <button class="btn" id="tf90" onclick="setTimeframe(90)">3B</button>
+          <button class="btn active" id="tfALL" onclick="setTimeframe(0)">Semua</button>
+        </div>
       </div>
+
+      <div class="ohlc-legend" id="ohlcLegend">
+        <span>Tgl: <b id="legDate">-</b></span>
+        <span>O: <b id="legOpen">-</b></span>
+        <span>H: <b id="legHigh" class="up">-</b></span>
+        <span>L: <b id="legLow" class="down">-</b></span>
+        <span>C: <b id="legClose">-</b></span>
+        <span id="legPct">-</span>
+      </div>
+
       <div id="chart"></div>
     </div>
 
     <div class="table-box">
-      <h3 style="margin-bottom:12px;font-size:0.95rem;">Riwayat Harga & Jejak Sumber Data</h3>
+      <h3 style="margin-bottom:10px;font-size:0.92rem;">Riwayat Harga & Sumber Data</h3>
       <table>
         <thead>
           <tr>
@@ -99,28 +132,89 @@
     const API_URL = 'https://script.google.com/macros/s/AKfycbzS-RjVS14cFuQva_kD2ARxU7zNe4riCuzY7firF7UCcTtgSG9ezjqrFkldmysR7_RFyg/exec';
 
     let allData = [];
-    let chart, candleSeries;
+    let currentFiltered = [];
+    let chart, candleSeries, lineSeries, maSeries;
+    let chartType = 'candle';
+    let showMA = false;
+    let timeframeDays = 0;
 
     const rupiah = (n) => n ? 'Rp ' + Number(n).toLocaleString('id-ID') : '-';
 
     function initChart() {
       const container = document.getElementById('chart');
       chart = LightweightCharts.createChart(container, {
-        layout: { background: { color: '#1e293b' }, textColor: '#cbd5e1' },
-        grid: { vertLines: { color: '#334155' }, horzLines: { color: '#334155' } },
-        timeScale: { borderColor: '#475569' },
-        rightPriceScale: { borderColor: '#475569' }
+        layout: { background: { color: '#131c31' }, textColor: '#cbd5e1' },
+        grid: { vertLines: { color: '#1e293b' }, horzLines: { color: '#1e293b' } },
+        crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+        timeScale: { borderColor: '#334155', timeVisible: true },
+        rightPriceScale: { borderColor: '#334155' }
       });
+
       candleSeries = chart.addCandlestickSeries({
-        upColor: '#22c55e',
-        downColor: '#ef4444',
-        borderVisible: false,
-        wickUpColor: '#22c55e',
-        wickDownColor: '#ef4444'
+        upColor: '#22c55e', downColor: '#ef4444',
+        borderVisible: false, wickUpColor: '#22c55e', wickDownColor: '#ef4444'
       });
-      window.addEventListener('resize', () => {
-        chart.applyOptions({ width: container.clientWidth });
+
+      lineSeries = chart.addLineSeries({
+        color: '#38bdf8', lineWidth: 2, visible: false
       });
+
+      maSeries = chart.addLineSeries({
+        color: '#f59e0b', lineWidth: 2, visible: false, title: 'MA5'
+      });
+
+      chart.subscribeCrosshairMove(param => {
+        if (!param.time || !currentFiltered.length) {
+          updateLegend(currentFiltered[currentFiltered.length - 1]);
+          return;
+        }
+        const row = currentFiltered.find(d => d.Tanggal === param.time);
+        if (row) updateLegend(row);
+      });
+
+      window.addEventListener('resize', () => chart.applyOptions({ width: container.clientWidth }));
+    }
+
+    function updateLegend(d) {
+      if (!d) {
+        ['legDate','legOpen','legHigh','legLow','legClose','legPct'].forEach(id => document.getElementById(id).textContent = '-');
+        return;
+      }
+      const o = Number(d.Open_Pagi), c = Number(d.Close_Sore);
+      const diff = c - o;
+      const pct = o ? ((diff / o) * 100).toFixed(2) : 0;
+      document.getElementById('legDate').textContent = d.Tanggal;
+      document.getElementById('legOpen').textContent = rupiah(o);
+      document.getElementById('legHigh').textContent = rupiah(d.High);
+      document.getElementById('legLow').textContent = rupiah(d.Low);
+      document.getElementById('legClose').textContent = rupiah(c);
+      const pctEl = document.getElementById('legPct');
+      pctEl.textContent = `${diff >= 0 ? '+' : ''}${rupiah(diff).replace('Rp ', '')} (${diff >= 0 ? '+' : ''}${pct}%)`;
+      pctEl.className = diff >= 0 ? 'up' : 'down';
+    }
+
+    function setChartType(type) {
+      chartType = type;
+      document.getElementById('btnCandle').classList.toggle('active', type === 'candle');
+      document.getElementById('btnLine').classList.toggle('active', type === 'line');
+      candleSeries.applyOptions({ visible: type === 'candle' });
+      lineSeries.applyOptions({ visible: type === 'line' });
+    }
+
+    function toggleMA() {
+      showMA = !showMA;
+      document.getElementById('btnMA').classList.toggle('active', showMA);
+      maSeries.applyOptions({ visible: showMA });
+    }
+
+    function setTimeframe(days) {
+      timeframeDays = days;
+      ['tf7','tf30','tf90','tfALL'].forEach(id => document.getElementById(id).classList.remove('active'));
+      if (days === 7) document.getElementById('tf7').classList.add('active');
+      else if (days === 30) document.getElementById('tf30').classList.add('active');
+      else if (days === 90) document.getElementById('tf90').classList.add('active');
+      else document.getElementById('tfALL').classList.add('active');
+      renderDashboard();
     }
 
     async function loadData() {
@@ -129,51 +223,88 @@
         const res = await fetch(API_URL);
         const json = await res.json();
         allData = Array.isArray(json) ? json : [];
-        badge.textContent = `● Live dari Google Sheets (${allData.length} baris)`;
-        badge.style.color = '#4ade80';
-      } catch (err) {
+        badge.textContent = `● Live (${allData.length} baris)`;
+      } catch {
         allData = [];
-        badge.textContent = 'Gagal konek API — cek izin "Siapa saja"';
+        badge.textContent = 'Gagal konek API';
         badge.style.color = '#f87171';
       }
 
-      const kabSelect = document.getElementById('filterKabupaten');
-      const kabs = [...new Set(allData.map(d => d.Kabupaten).filter(Boolean))];
-      kabSelect.innerHTML = '<option value="ALL">Semua Kabupaten / Kota</option>' +
-        kabs.map(k => `<option value="${k}">${k}</option>`).join('');
+      const provSelect = document.getElementById('filterProvinsi');
+      const provs = [...new Set(allData.map(d => d.Provinsi).filter(Boolean))].sort();
+      provSelect.innerHTML = '<option value="ALL">Semua Provinsi</option>' +
+        provs.map(p => `<option value="${p}">${p}</option>`).join('');
 
+      updateKabupatenDropdown();
       renderDashboard();
     }
 
+    function updateKabupatenDropdown() {
+      const prov = document.getElementById('filterProvinsi').value;
+      const kabSelect = document.getElementById('filterKabupaten');
+      const kabs = [...new Set(allData
+        .filter(d => prov === 'ALL' || d.Provinsi === prov)
+        .map(d => d.Kabupaten).filter(Boolean))].sort();
+      kabSelect.innerHTML = '<option value="ALL">Semua Kabupaten / Kota</option>' +
+        kabs.map(k => `<option value="${k}">${k}</option>`).join('');
+    }
+
+    function calcMA(data, period = 5) {
+      const result = [];
+      for (let i = 0; i < data.length; i++) {
+        if (i < period - 1) continue;
+        let sum = 0;
+        for (let j = 0; j < period; j++) sum += Number(data[i - j].Close_Sore);
+        result.push({ time: data[i].Tanggal, value: sum / period });
+      }
+      return result;
+    }
+
     function renderDashboard() {
+      const prov = document.getElementById('filterProvinsi').value;
       const kab = document.getElementById('filterKabupaten').value;
       const cabai = document.getElementById('filterCabai').value;
 
-      const filtered = allData
-        .filter(d => d.Jenis_Cabai === cabai && (kab === 'ALL' || d.Kabupaten === kab))
+      let filtered = allData
+        .filter(d => d.Jenis_Cabai === cabai
+          && (prov === 'ALL' || d.Provinsi === prov)
+          && (kab === 'ALL' || d.Kabupaten === kab))
         .sort((a, b) => String(a.Tanggal).localeCompare(String(b.Tanggal)));
 
-      document.getElementById('chartTitleText').textContent = `Candlestick: ${cabai}` + (kab !== 'ALL' ? ` — ${kab}` : '');
+      if (timeframeDays > 0 && filtered.length > timeframeDays) {
+        filtered = filtered.slice(-timeframeDays);
+      }
 
-      const candles = filtered.map(d => ({
-        time: d.Tanggal,
-        open: Number(d.Open_Pagi),
-        high: Number(d.High),
-        low: Number(d.Low),
-        close: Number(d.Close_Sore)
-      }));
-      candleSeries.setData(candles);
+      currentFiltered = filtered;
+
+      candleSeries.setData(filtered.map(d => ({
+        time: d.Tanggal, open: Number(d.Open_Pagi), high: Number(d.High),
+        low: Number(d.Low), close: Number(d.Close_Sore)
+      })));
+      lineSeries.setData(filtered.map(d => ({ time: d.Tanggal, value: Number(d.Close_Sore) })));
+      maSeries.setData(calcMA(filtered, 5));
       chart.timeScale().fitContent();
 
       const last = filtered[filtered.length - 1];
-      document.getElementById('valOpen').textContent = last ? rupiah(last.Open_Pagi) : '-';
-      document.getElementById('valHigh').textContent = last ? rupiah(last.High) : '-';
-      document.getElementById('valLow').textContent = last ? rupiah(last.Low) : '-';
-      document.getElementById('valClose').textContent = last ? rupiah(last.Close_Sore) : '-';
-      document.getElementById('chartSource').textContent = last ? `Sumber: ${last.Sumber}` : 'Sumber: -';
+      const wil = kab !== 'ALL' ? kab : (prov !== 'ALL' ? prov : 'Semua Wilayah');
+      document.getElementById('bannerTitle').textContent = `${cabai} — ${wil}`;
+      document.getElementById('bannerPrice').textContent = last ? rupiah(last.Close_Sore) : '-';
+      document.getElementById('bannerSource').textContent = last ? `Sumber: ${last.Sumber}` : 'Sumber: -';
 
-      const tbody = document.getElementById('tableBody');
-      tbody.innerHTML = filtered.slice().reverse().map(d => `
+      const chEl = document.getElementById('bannerChange');
+      if (last) {
+        const diff = Number(last.Close_Sore) - Number(last.Open_Pagi);
+        const pct = last.Open_Pagi ? ((diff / Number(last.Open_Pagi)) * 100).toFixed(2) : 0;
+        chEl.textContent = `${diff >= 0 ? '▲ +' : '▼ '}${rupiah(diff).replace('Rp ', '')} (${diff >= 0 ? '+' : ''}${pct}%)`;
+        chEl.className = 'price-change ' + (diff >= 0 ? 'bg-up' : 'bg-down');
+      } else {
+        chEl.textContent = '-';
+        chEl.className = 'price-change';
+      }
+
+      updateLegend(last);
+
+      document.getElementById('tableBody').innerHTML = filtered.slice().reverse().map(d => `
         <tr>
           <td>${d.Tanggal}</td>
           <td>${d.Provinsi || '-'}</td>
